@@ -556,8 +556,9 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
         </div>
 
         <div class="go__stage">
+          <span class="mono fz-go__hint" aria-hidden="true">Drag a slab</span>
           <div class="go__art" aria-hidden="true">
-            <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMidYMid meet" data-dominoes>
               {
                 slabs.map((s) => (
                   <g>
@@ -626,6 +627,8 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
     </footer>
 
     <script>
+      import { initDominoes } from '../v6/domino';
+
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Sticky nav hairline + reading progress on its bottom edge
@@ -776,6 +779,10 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
           io.observe(look);
         }
       }
+
+      // Get started: the slabs are dominoes. Drag one sideways and the row goes over
+      const dominoes = document.querySelector<SVGSVGElement>('[data-dominoes]');
+      if (dominoes && !reduce) initDominoes(dominoes);
 
       // Demo request form
       document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {

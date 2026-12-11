@@ -683,6 +683,47 @@ ul {
 .fz-go .stats b {
   font-variant-numeric: tabular-nums;
 }
+/* the slabs can be dragged over like dominoes (src/v6/domino.ts) */
+.fz-go .go__art {
+  pointer-events: auto;
+}
+.fz-go .stats {
+  pointer-events: none;
+}
+.fz-go .go__art svg {
+  overflow: visible;
+}
+.fz-go .go__art svg.is-live {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fz-go .go__art svg.is-live g {
+  cursor: grab;
+}
+.fz-go .go__art svg.is-held g {
+  cursor: grabbing;
+}
+.fz-go__hint {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  background: var(--sage);
+  color: #000;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fz-go__hint::before {
+  content: '← ';
+}
+.fz-go__hint::after {
+  content: ' →';
+}
+.fz-go__hint:has(~ .go__art svg.is-live) {
+  opacity: 1;
+}
 
 /* ---------- Footer (6 - 6.2 Astra) ---------- */
 .fz-foot .foot__end {
