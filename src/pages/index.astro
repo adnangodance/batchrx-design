@@ -11,6 +11,7 @@
  *   How we think about audits  Version 6 - 4 Fable
  *   Billed & BIN search        Version 6 - 4 Fable
  *   The reports                Version 6 - 4 Fable
+ *   Audit response             new for this page
  *   Pricing                    Version 6 - 1
  *   Request a demo             Version 4 (closing)
  *   Get started                Version 6 - 8
@@ -141,6 +142,15 @@ const reports = [
   ['ABR', 'Aberrant claims', 'Early refills, quantity spikes and outliers flagged before an auditor finds them.'],
   ['DOC', 'Document vault', 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.'],
 ];
+/* ---------- Audit response: what a letter asks for, and where BatchRx already keeps it ---------- */
+const asked = [
+  ['Purchase invoices', 'Document vault', 'Matched'],
+  ['Billed claims', 'Billed & BIN search', 'Found'],
+  ['Purchased versus billed', 'Inventory report', 'Reconciled'],
+  ['Flagged claims', 'Aberrant claims', 'Explained'],
+  ['Signature logs', 'Document vault', 'On file'],
+];
+
 /* ---------- Get started (6 - 8): rising slabs behind the figures ---------- */
 const lowest = Math.min(...plans.map((p) => p.price));
 const main = plans.find((p) => 'featured' in p && p.featured) ?? plans[0];
@@ -453,6 +463,35 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
 
       <Fragment set:html={GAP} />
 
+      <!-- ================= 07 AUDIT RESPONSE · new ================= -->
+      <section class="panel" id="response" aria-labelledby="ans-h">
+        <div class="split split--flip">
+          <div class="sec" data-rv style="--d:.12s">
+            <span class="chip">Audit response</span>
+            <h2 class="h2" id="ans-h">When the letter arrives, the packet is already there</h2>
+            <p>An audit letter is a list of records to produce. BatchRx keeps each one beside the claims it belongs to, and a dedicated specialist works the response with you.</p>
+          </div>
+          <div class="stage stage--dots" data-rv>
+            <div class="sheet">
+              <header><i class="sq"></i>Audit request<span class="mono">Sample data</span></header>
+              <table class="ask" aria-label="Sample audit request">
+                <thead><tr><th>Requested</th><th>Kept in</th><th></th></tr></thead>
+                <tbody>
+                  {
+                    asked.map(([what, where, state]) => (
+                      <tr><td>{what}</td><td>{where}</td><td><em>{state}</em></td></tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+              <p class="sheet__foot ask__foot"><span class="mono">Response packet</span><b>Ready to send</b></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
       <!-- ================= 08 PRICING · 6 - 1 ================= -->
       <section class="panel" id="pricing" aria-labelledby="pr-h">
         <div class="sec" data-rv>
@@ -562,6 +601,7 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
           <h2>Product</h2>
           <a href="#reports">The reports</a>
           <a href="#lookup">BIN search</a>
+          <a href="#response">Audit response</a>
         </div>
         <div>
           <h2>Pharmacies</h2>

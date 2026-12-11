@@ -183,6 +183,9 @@
 :where([data-theme='dark']) .how__box svg {
   color: var(--green);
 }
+:where([data-theme='dark']) .stage--dots {
+  background: var(--sage) radial-gradient(#2c4a35 1px, transparent 1.2px) 0 0 / 5px 5px;
+}
 :where([data-theme='dark']) .sheet,
 :where([data-theme='dark']) .how__box {
   background: var(--paper);
