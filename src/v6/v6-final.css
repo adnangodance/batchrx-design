@@ -1,0 +1,908 @@
+/* BatchRx — Version 6 - Final. Sits on the Version 6 sheet (src/v9/v9.css) and collects,
+   section by section, the pieces chosen from the Version 6 variants:
+   header 6 - 10 · track record and statement 6 - 3 Agy · principles, lookup, reports and
+   signature logs 6 - 4 Fable · pricing 6 - 1 · get started 6 - 8 · footer 6 - 6.2 Astra. */
+
+/* ---------- Shared pieces ---------- */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel {
+  scroll-margin-top: 76px;
+}
+.sec {
+  margin-bottom: clamp(24px, 3.2vw, 44px);
+}
+.sec .h2 {
+  margin-top: 26px;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.sec > p {
+  max-width: 46ch;
+  margin-top: 20px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: #1c201b;
+}
+.ticks {
+  display: grid;
+  margin-top: 24px;
+  font-size: 15.5px;
+}
+.ticks li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0 8px;
+  border-bottom: 1px solid var(--sage-2);
+}
+.ticks svg {
+  flex: none;
+  color: #0b8f43;
+  transform: translateY(1px);
+}
+.split {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--gut);
+  align-items: stretch;
+}
+.split > .sec {
+  margin: 0;
+  padding: 0 clamp(8px, 2vw, 32px) 12px 0;
+}
+.split--flip {
+  grid-template-columns: 7fr 5fr;
+}
+.split--flip > .sec {
+  order: 2;
+  padding: 0 0 12px clamp(8px, 2vw, 32px);
+}
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: clamp(380px, 36vw, 520px);
+  padding: clamp(16px, 3vw, 44px);
+  background: var(--lime);
+}
+.stage--dots {
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+}
+
+/* A white sheet of sample output */
+.sheet {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  padding: 0 16px 10px;
+}
+.sheet header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 12px;
+  border-bottom: 1px dotted var(--sage-3);
+  font-size: 19px;
+  letter-spacing: -0.015em;
+}
+.sheet header .mono {
+  margin-left: auto;
+  font-size: 11px;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.sheet thead th {
+  padding: 10px 8px 8px 0;
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--mute);
+}
+.sheet td {
+  padding: 10px 8px 9px 0;
+  border-top: 1px solid var(--sage-2);
+  white-space: nowrap;
+}
+.sheet em {
+  display: inline-block;
+  padding: 2px 7px;
+  font: 400 11.5px/1.5 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--mint);
+}
+.sheet__foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--sage-2);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* ---------- Header (6 - 10) ---------- */
+.nav__demo {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.nav__demo:hover {
+  color: #4b6b4f;
+}
+/* how far down the page you are, drawn on the header's bottom edge */
+.nav__prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--green);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+.hz h1 {
+  max-width: 17ch;
+  font-size: clamp(44px, 6.6vw, 98px);
+}
+.hz .hero__lede p {
+  font-size: 17px;
+  max-width: 30ch;
+}
+.hz .hero__card {
+  width: min(calc(100% - 36px), 300px);
+}
+.hz .hero__card p.mono {
+  min-height: 0;
+  font-size: 11px;
+  color: var(--mute);
+}
+.hz .hero__card-top {
+  margin-bottom: 8px;
+}
+.hz__stat {
+  grid-column: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 14px 12px;
+  background: var(--sage);
+  transition: background 0.2s;
+}
+.hz__stat:hover {
+  background: var(--lime);
+}
+.hz__stat .mono {
+  font-size: 11px;
+}
+.hz__stat b {
+  font-size: clamp(30px, 3.4vw, 50px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.hz__stat--on,
+.hz__stat--on:hover {
+  background: var(--green);
+}
+.hz__stat--on .mono {
+  color: #003d1a;
+}
+
+/* ---------- Track record (6 - 3 Agy) ---------- */
+.nums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 26px;
+}
+.nums > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(160px, 15vw, 215px);
+  padding: 0 0 4px 24px;
+  border-left: 1px solid var(--sage-2);
+}
+.nums > div:first-child {
+  border-left-color: #000;
+}
+.nums b {
+  margin-top: auto;
+  font-size: clamp(38px, 4.4vw, 66px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+.nums .mono {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+/* ---------- Principles (6 - 4 Fable) ---------- */
+.man {
+  margin-top: 26px;
+}
+.man li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, 34ch);
+  gap: var(--gut);
+  align-items: baseline;
+  padding: 14px 12px 16px 0;
+  border-top: 1px solid var(--sage-2);
+  transition:
+    background 0.2s,
+    padding 0.25s;
+}
+.man li:last-child {
+  border-bottom: 1px solid var(--sage-2);
+}
+.man li:hover {
+  background: var(--sage);
+  padding-left: 12px;
+}
+.man h3 {
+  font-size: clamp(30px, 4.6vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.man p {
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--body);
+}
+
+/* ---------- Billed & BIN search (6 - 4 Fable) ---------- */
+.look__try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 26px;
+}
+.look__try button {
+  padding: 5px 9px;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: #000;
+  background: var(--sage);
+}
+.look__try button:hover {
+  background: var(--green);
+}
+.look__box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid #000;
+}
+.look__box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  font: 400 21px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+  color: #000;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.look__box input::placeholder {
+  color: var(--sage-3);
+}
+.look__box:focus-within {
+  border-bottom-color: #0b8f43;
+  box-shadow: 0 1px 0 #0b8f43;
+}
+.look td:nth-child(4),
+.look td:nth-child(1) {
+  font: 400 12.5px var(--mono);
+  color: var(--mute);
+}
+.look tbody tr:hover td {
+  background: var(--sage);
+}
+.look__none {
+  padding: 22px 0;
+}
+
+/* ---------- The reports (6 - 4 Fable) ---------- */
+.idx li a {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1.1fr) minmax(0, 1fr) 20px;
+  gap: var(--gut);
+  align-items: center;
+  padding: 16px 12px 18px 0;
+  border-top: 1px solid var(--sage-2);
+  transition:
+    background 0.2s,
+    padding 0.25s;
+}
+.idx li:last-child a {
+  border-bottom: 1px solid var(--sage-2);
+}
+.idx li a:hover {
+  background: var(--sage);
+  padding-left: 12px;
+}
+.idx h3 {
+  font-size: clamp(26px, 3.5vw, 50px);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+}
+.idx p {
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--body);
+}
+.idx i {
+  justify-self: end;
+  width: 8px;
+  height: 8px;
+  background: var(--sage-3);
+}
+.idx a:hover i {
+  width: 16px;
+  height: 16px;
+  background: var(--green);
+  border: 4px solid #0b8f43;
+}
+
+/* ---------- Signature logs (6 - 4 Fable) ---------- */
+.sig td:nth-child(-n + 2) {
+  font: 400 12.5px var(--mono);
+  color: var(--mute);
+}
+.sig td {
+  padding-block: 5px;
+}
+.sig td:last-child {
+  text-align: right;
+  padding-right: 0;
+}
+
+/* ---------- Pricing (6 - 1) ---------- */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  background: var(--sage);
+}
+.plan--on {
+  background: var(--green);
+}
+.plan h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+.plan h3::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #000;
+}
+.plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: clamp(36px, 5vw, 80px);
+}
+.plan__price b {
+  font-size: clamp(54px, 6vw, 88px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.plan--on .mono {
+  color: #003d1a;
+}
+.plan > p:not(.plan__price) {
+  min-height: 2.8em;
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.plan .ticks {
+  margin: 14px 0 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  font-size: 15px;
+}
+.plan .ticks li {
+  border-color: rgba(0, 0, 0, 0.16);
+}
+.plan--on .ticks svg {
+  color: #000;
+}
+.plan .btn {
+  margin-top: auto;
+}
+.plan--on .btn:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* ---------- What BatchRx does: the product in three steps ---------- */
+.how__lede {
+  max-width: 62ch;
+}
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+}
+.how > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(380px, 33vw, 470px);
+  padding: 12px 16px 16px;
+  background: var(--sage);
+}
+.how__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.how__top::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #000;
+}
+.how h3 {
+  margin-top: clamp(20px, 2.6vw, 40px);
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+.how li > p {
+  max-width: 36ch;
+  margin: 14px 0 24px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--body);
+}
+.how__box {
+  margin-top: auto;
+  background: #fff;
+  padding: 2px 14px 4px;
+  font-size: 15px;
+}
+.how__box > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0 9px;
+  border-bottom: 1px dotted var(--sage-3);
+}
+.how__box > div:last-child {
+  border-bottom: 0;
+}
+.how__box .mono {
+  font-size: 11px;
+  text-align: right;
+}
+.how__box b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.how__box svg {
+  flex: none;
+  color: #0b8f43;
+}
+.how__box .how__sum {
+  margin: 0 -14px -4px;
+  padding: 11px 14px 10px;
+  background: var(--green);
+  border-bottom: 0;
+}
+.how__sum .mono {
+  color: #003d1a;
+}
+.how__box--list > div {
+  justify-content: flex-start;
+}
+
+/* ---------- Request a demo (Version 4 closing, in the Version 6 sheet) ---------- */
+.demo {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(56px, 9vw, 128px) clamp(16px, 9vw, 154px) 0;
+  background: var(--green);
+}
+.demo__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.demo .h2 {
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.demo__copy p {
+  max-width: 48ch;
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.76);
+}
+.demo__form {
+  display: grid;
+  gap: 24px;
+}
+.demo__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+.demo__fields label {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px 6px;
+  background: var(--green);
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.demo__fields label.is-full {
+  grid-column: 1 / -1;
+}
+.demo__fields label:focus-within {
+  background: #5cf09a;
+  box-shadow: inset 0 -2px 0 #000;
+}
+.demo__fields span {
+  font: 400 11.5px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.7);
+}
+.demo__fields input {
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 16px/1.2 var(--sans);
+  color: #000;
+}
+.demo__form.is-checked label:has(input:invalid) {
+  box-shadow: inset 0 -2px 0 #c2261a;
+}
+.demo__foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+.demo__foot .btn:hover {
+  background: #fff;
+  border-color: #fff;
+}
+.demo__foot .btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.demo__link {
+  font-size: 15px;
+  border-bottom: 1px solid #000;
+}
+.demo__link:hover {
+  border-bottom-color: transparent;
+}
+.demo__msg {
+  font-size: 14px;
+}
+.demo__msg:empty {
+  display: none;
+}
+.demo__msg[data-t='err'] {
+  color: #8a160d;
+}
+.demo__slashes {
+  display: grid;
+  gap: 6px;
+  margin: clamp(56px, 8vw, 104px) calc(clamp(16px, 9vw, 154px) * -1) 0;
+  padding-bottom: 4px;
+  overflow: hidden;
+  user-select: none;
+}
+.demo__slashes div {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 8px;
+  font-size: 24px;
+  line-height: 1;
+  opacity: calc(0.08 + var(--r) * 0.16);
+  transform: translateX(calc(var(--r) * -6px));
+}
+.demo__slashes i {
+  font-style: normal;
+  animation: fz-flick 3.2s ease-in-out infinite;
+}
+.demo__slashes i:nth-child(3n) {
+  animation-delay: -1s;
+}
+.demo__slashes i:nth-child(5n) {
+  animation-delay: -2s;
+}
+.demo__slashes i:nth-child(7n) {
+  animation-delay: -0.4s;
+}
+@keyframes fz-flick {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Get started (6 - 8) ---------- */
+.fz-go__head {
+  text-align: left;
+  margin-bottom: 26px;
+}
+.fz-go .h2 {
+  margin: 8px auto 26px;
+  text-wrap: balance;
+}
+.fz-go .stats b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Footer (6 - 6.2 Astra) ---------- */
+.fz-foot .foot__end {
+  color: #b3b7b1;
+}
+
+/* ---------- Motion: sections rise into place as they are reached ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fz-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes fz-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fz-float {
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+  @keyframes fz-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  .js [data-rv],
+  .js [data-rv-list] > * {
+    opacity: 0;
+  }
+  .js [data-rv].in,
+  .js [data-rv-list].in > * {
+    opacity: 1;
+    animation: fz-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .js [data-rv-list].in > :nth-child(2) {
+    --d: 0.08s;
+  }
+  .js [data-rv-list].in > :nth-child(3) {
+    --d: 0.16s;
+  }
+  .js [data-rv-list].in > :nth-child(4) {
+    --d: 0.24s;
+  }
+  .js [data-rv-list].in > :nth-child(5) {
+    --d: 0.32s;
+  }
+  .js [data-rv-list].in > :nth-child(n + 6) {
+    --d: 0.4s;
+  }
+
+  /* hero: the flagged shortage hovers over the floor */
+  .hz__float {
+    animation: fz-float 6s ease-in-out infinite;
+  }
+
+  /* track record: each rule is drawn downwards */
+  .js .nums.in > div {
+    border-left-color: transparent;
+  }
+  .js .nums.in > div::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--sage-2);
+    transform-origin: top;
+    animation: fz-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .js .nums.in > div:first-child::before {
+    background: #000;
+  }
+
+  /* signature log: each signature is written when the sheet arrives */
+  .js .sig path {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.02;
+  }
+  .js .in .sig path {
+    animation: fz-draw 1.1s ease forwards;
+    animation-delay: calc(0.45s + var(--k, 0) * 0.22s);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1240px) {
+  .nav__demo {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .nav__links {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .hz__stat {
+    grid-column: span 2;
+    min-height: 120px;
+    gap: 24px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .split--flip > .sec {
+    order: 0;
+    padding-left: 0;
+  }
+  .stage {
+    min-height: 0;
+  }
+  .sheet {
+    overflow-x: auto;
+  }
+  .man li {
+    grid-template-columns: 40px 1fr;
+  }
+  .man p {
+    grid-column: 2;
+  }
+  .idx li a {
+    grid-template-columns: 90px 1fr 20px;
+  }
+  .idx p {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .plans,
+  .how,
+  .demo__grid {
+    grid-template-columns: 1fr;
+  }
+  .how > li {
+    min-height: 0;
+  }
+  .plan__price {
+    margin-top: 28px;
+  }
+  .plan > p:not(.plan__price) {
+    min-height: 0;
+  }
+}
+@media (max-width: 720px) {
+  .hz__stat {
+    grid-column: 1 / -1;
+    min-height: 0;
+    gap: 14px;
+  }
+  .hz__stat b {
+    font-size: 34px;
+  }
+  .hz__stat .mono {
+    font-size: 10px;
+  }
+  .nums {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 24px;
+  }
+  .nums > div {
+    min-height: 120px;
+    padding-left: 14px;
+  }
+  .nums > div:nth-child(3) {
+    border-left-color: #000;
+  }
+  .sheet {
+    padding: 0 12px 8px;
+  }
+  .sheet table {
+    font-size: 13px;
+  }
+  .sheet td {
+    white-space: normal;
+    padding-right: 6px;
+  }
+  .look td:first-child,
+  .look td:nth-child(4),
+  .sheet em {
+    white-space: nowrap;
+  }
+  .sheet thead th {
+    font-size: 10px;
+    padding-right: 6px;
+  }
+  .sig svg {
+    width: 76px;
+  }
+  .idx li a {
+    grid-template-columns: 1fr 20px;
+  }
+  .idx li a .mono {
+    grid-column: 1 / -1;
+  }
+  .idx p {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .idx i {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .look__try button {
+    padding: 8px 11px;
+  }
+  .demo__fields {
+    grid-template-columns: 1fr;
+  }
+  .demo__foot .btn {
+    flex: none;
+  }
+  .demo__slashes i:nth-child(2n) {
+    display: none;
+  }
+}
