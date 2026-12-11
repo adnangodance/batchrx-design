@@ -1,0 +1,245 @@
+/* BatchRx — Version 6 - Final, dark theme.
+   Applies when <html data-theme="dark">, which the "Dark" button in the header sets
+   (src/pages/index.astro). Loaded after v9.css and v6-final.css.
+
+   How it works:
+   1. The palette variables are redefined, so everything that already reads them flips.
+   2. Green surfaces (the featured plan, the demo form, ...) keep their light look: inside
+      them the variables are set back to the light values.
+   3. The rules below replace the colours the two sheets hard-code. The theme selector is
+      wrapped in :where() so each rule weighs the same as the one it replaces, and hover /
+      selected states written in the other sheets keep winning. */
+
+/* ---------- The theme button (both themes) ---------- */
+.nav__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 35px;
+  padding: 0 10px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--sage-2);
+}
+.nav__theme:hover {
+  background: var(--sage);
+}
+/* a square, half ink and half paper */
+.nav__theme i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+}
+.nav__theme [data-when='dark'],
+:where([data-theme='dark']) .nav__theme [data-when='light'] {
+  display: none;
+}
+:where([data-theme='dark']) .nav__theme [data-when='dark'] {
+  display: inline;
+}
+@media (max-width: 720px) {
+  .nav__in {
+    gap: 12px;
+  }
+  .brand {
+    margin-right: 0;
+  }
+  .nav__theme {
+    width: 35px;
+    padding: 0;
+    justify-content: center;
+  }
+  .nav__theme span {
+    display: none !important;
+  }
+}
+@media (max-width: 400px) {
+  .nav__right {
+    gap: 6px;
+  }
+  .nav__login,
+  .nav__right .btn--sm {
+    padding-inline: 10px;
+  }
+}
+
+/* ---------- 1. Palette ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f2f5f0;
+  --paper: #0b0d0b;
+  --sage: #161b15;
+  --sage-2: #252d23;
+  --sage-3: #3a4536;
+  --mute: #8d9c88;
+  --body: #b9c2b5;
+  --mint: #14472a;
+  --lime: #12241a;
+  --sky: #1f2c47;
+  --floor: #0f130e;
+}
+
+/* ---------- 2. Green surfaces stay as they are in the light theme ---------- */
+:where([data-theme='dark']) :is(.hz__stat--on, .plan--on, .how__sum, .demo) {
+  color-scheme: light;
+  --ink: #000;
+  --paper: #fff;
+  --sage: #eff5ec;
+  --sage-2: #dfe9d9;
+  --sage-3: #c9d8c2;
+  --body: #3d443b;
+  color: var(--ink);
+}
+
+/* ---------- 3. Hard-coded colours ---------- */
+:where([data-theme='dark']) body {
+  background-color: var(--paper);
+}
+:where([data-theme='dark']) .skip:focus {
+  background: var(--ink);
+  color: var(--paper);
+}
+:where([data-theme='dark']) .gap i {
+  background: var(--paper);
+}
+:where([data-theme='dark']) .chip:not(.chip--soft) {
+  color: var(--paper);
+}
+:where([data-theme='dark']) .btn:not(:hover) {
+  color: var(--paper);
+}
+:where([data-theme='dark']) .btn--ghost:not(:hover) {
+  background: var(--paper);
+  color: var(--ink);
+}
+:where([data-theme='dark']) .btn--ghost:hover {
+  color: var(--ink);
+}
+
+/* header */
+:where([data-theme='dark']) .nav,
+:where([data-theme='dark']) .nav__menu {
+  background: var(--paper);
+}
+:where([data-theme='dark']) .brand img {
+  filter: brightness(0) invert(1);
+}
+:where([data-theme='dark']) .nav__links > a:hover,
+:where([data-theme='dark']) .nav__drop > button:hover,
+:where([data-theme='dark']) .nav__demo:hover {
+  color: #8fe9a8;
+}
+
+/* hero */
+:where([data-theme='dark']) .hero__lede {
+  background: var(--paper);
+}
+@media (min-width: 721px) {
+  :where([data-theme='dark']) .hero__art {
+    background: var(--floor);
+  }
+  :where([data-theme='dark']) .hero__card {
+    background: var(--paper);
+  }
+}
+@media (max-width: 720px) {
+  :where([data-theme='dark']) .hero__art > svg {
+    background: var(--floor);
+  }
+}
+
+/* hero scene: floor tiles, the sheet stack, the cartons */
+:where([data-theme='dark']) .hz .t0 { fill: #141a13; }
+:where([data-theme='dark']) .hz .t1 { fill: #17251a; }
+:where([data-theme='dark']) .hz .t2 { fill: #1c3a26; }
+:where([data-theme='dark']) .hz .t3 { fill: #2a2440; }
+:where([data-theme='dark']) .hz .t4 { fill: #3a2338; }
+:where([data-theme='dark']) .hz .t5 { fill: #1f2c47; }
+:where([data-theme='dark']) .hz .t6 { fill: #3d2f1a; }
+:where([data-theme='dark']) .hz .t7 { fill: #1f6b3c; }
+:where([data-theme='dark']) .hz .o-side { fill: #1c221a; }
+:where([data-theme='dark']) .hz .o-side-2 { fill: #232b21; }
+:where([data-theme='dark']) .hz .o-face { fill: #2a3327; }
+:where([data-theme='dark']) .hz .o-top { fill: #343f31; }
+:where([data-theme='dark']) .hz .o-line { fill: #46533f; }
+:where([data-theme='dark']) .hz .o-label { fill: #a9b5a4; }
+:where([data-theme='dark']) .hz .o-num { fill: var(--ink); }
+
+/* statement */
+:where([data-theme='dark']) .say span {
+  color: #414a3e;
+}
+:where([data-theme='dark']) .say span.on {
+  color: var(--ink);
+}
+
+/* shared pieces */
+:where([data-theme='dark']) .sec > p {
+  color: #d5dbd2;
+}
+:where([data-theme='dark']) .ticks svg,
+:where([data-theme='dark']) .how__box svg {
+  color: var(--green);
+}
+:where([data-theme='dark']) .sheet,
+:where([data-theme='dark']) .how__box {
+  background: var(--paper);
+}
+
+/* track record */
+:where([data-theme='dark']) .nums > div:first-child {
+  border-left-color: var(--ink);
+}
+@media (max-width: 720px) {
+  :where([data-theme='dark']) .nums > div:nth-child(3) {
+    border-left-color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-theme='dark']) .js .nums.in > div:first-child::before {
+    background: var(--ink);
+  }
+}
+
+/* lookup */
+:where([data-theme='dark']) .look__try button:not(:hover) {
+  color: var(--ink);
+}
+:where([data-theme='dark']) .look__box:not(:focus-within) {
+  border-bottom-color: var(--ink);
+}
+:where([data-theme='dark']) .look__box input {
+  color: var(--ink);
+}
+
+/* pricing and the three steps */
+:where([data-theme='dark']) .plan h3::after,
+:where([data-theme='dark']) .how__top::after {
+  background: var(--ink);
+}
+:where([data-theme='dark']) .plan .ticks,
+:where([data-theme='dark']) .plan .ticks li {
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* get started: the dominoes (roles are set by src/v6/domino.ts as the slabs turn) */
+:where([data-theme='dark']) .fz-go__hint {
+  color: var(--ink);
+}
+:where([data-theme='dark']) .go__art [data-role='side'] { fill: #1c221a; }
+:where([data-theme='dark']) .go__art [data-role='face'] { fill: #2a3327; }
+:where([data-theme='dark']) .go__art [data-role='top'] { fill: #343f31; }
+:where([data-theme='dark']) .go__art [data-role='under'] { fill: #121611; }
+:where([data-theme='dark']) .go__art .late [data-role='side'] { fill: #e9efe6; }
+:where([data-theme='dark']) .go__art .late [data-role='face'] { fill: #1c221a; }
+:where([data-theme='dark']) .go__art .late [data-role='top'] { fill: #46533f; }
+
+/* footer: its column headings sit on a sage tab */
+:where([data-theme='dark']) .foot__cols h2 {
+  color: var(--ink);
+}
+:where([data-theme='dark']) .foot {
+  border-top: 1px solid var(--sage-2);
+}

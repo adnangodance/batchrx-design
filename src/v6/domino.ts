@@ -195,6 +195,7 @@ export function initDominoes(svg: SVGSVGElement) {
         if (!f) return p.setAttribute('points', '');
         p.setAttribute('points', f.pts);
         p.setAttribute('fill', paint[i][f.role]);
+        p.setAttribute('data-role', f.role); // the dark theme recolours the faces by role
       });
     });
 

@@ -11,7 +11,6 @@
  *   How we think about audits  Version 6 - 4 Fable
  *   Billed & BIN search        Version 6 - 4 Fable
  *   The reports                Version 6 - 4 Fable
- *   Signature logs             Version 6 - 4 Fable
  *   Pricing                    Version 6 - 1
  *   Request a demo             Version 4 (closing)
  *   Get started                Version 6 - 8
@@ -21,6 +20,7 @@
  */
 import '../v9/v9.css';
 import '../v6/v6-final.css';
+import '../v6/v6-final-dark.css';
 import { site, plans, stats, pmsSystems, wholesalers } from '../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -63,18 +63,19 @@ const rnd = (a: number, b: number) => {
   const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
-const pastel = (r: number) =>
-  r < 0.46 ? '#e8f2e3' : r < 0.66 ? '#d6f6d3' : r < 0.75 ? '#b9f0c2' : r < 0.81 ? '#dccbf6'
-  : r < 0.86 ? '#f8caf2' : r < 0.91 ? '#bcd2f8' : r < 0.95 ? '#f9dcb4' : '#8fe9a8';
+const PASTELS = ['#e8f2e3', '#d6f6d3', '#b9f0c2', '#dccbf6', '#f8caf2', '#bcd2f8', '#f9dcb4', '#8fe9a8'];
+/* which pastel a floor tile gets; the dark theme recolours them by class (t0 … t7) */
+const pastel = (r: number) => (r < 0.46 ? 0 : r < 0.66 ? 1 : r < 0.75 ? 2 : r < 0.81 ? 3 : r < 0.86 ? 4 : r < 0.91 ? 5 : r < 0.95 ? 6 : 7);
 
 /* ---------- Hero (6 - 10): wholesaler cartons, a stack of billed claims, and the shortage between them ---------- */
 const H = iso(44);
-const heroTiles: { pts: string; fill: string }[] = [];
+const heroTiles: { pts: string; fill: string; cls: string }[] = [];
 for (let j = -18; j <= 32; j++) {
   for (let i = -20 + (((j % 2) + 2) % 2); i <= 34; i += 2) {
     const [cx, cy] = H.P(i + 1, j + 0.5);
     if (cx < -820 || cx > 820 || cy < -120 || cy > 580) continue;
-    heroTiles.push({ pts: H.tile(i, j, 2, 1), fill: pastel(rnd(i, j)) });
+    const t = pastel(rnd(i, j));
+    heroTiles.push({ pts: H.tile(i, j, 2, 1), fill: PASTELS[t], cls: `t${t}` });
   }
 }
 /* cartons: two layers, the top layer one short */
@@ -113,7 +114,7 @@ const statement =
 /* ---------- What BatchRx does: the product, in the order a pharmacy uses it ---------- */
 const moreWholesalers = wholesalers.length - 3;
 
-/* ---------- Principles, lookup, reports, signatures (6 - 4 Fable) ---------- */
+/* ---------- Principles, lookup, reports (6 - 4 Fable) ---------- */
 const principles = [
   ['Find the shortage first.', 'Match purchases to billing every month, so a gap is yours to fix before it is a PBM’s to recoup.'],
   ['Keep every invoice.', 'Primary and secondary wholesalers, stored where a response packet can be assembled from them.'],
@@ -140,18 +141,6 @@ const reports = [
   ['ABR', 'Aberrant claims', 'Early refills, quantity spikes and outliers flagged before an auditor finds them.'],
   ['DOC', 'Document vault', 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.'],
 ];
-const sigs = [
-  ['10/02', '7104418', 'J. D.'],
-  ['10/02', '7104423', 'M. A.'],
-  ['10/03', '7104460', 'R. K.'],
-  ['10/03', '7104471', 'S. P.'],
-  ['10/04', '7104502', 'L. T.'],
-].map(([d, rx, who], k) => {
-  let p = 'M2 14';
-  for (let i = 1; i <= 9; i++) p += ` ${i === 1 ? 'Q' : 'T'}${i === 1 ? `${6} ${(4 + rnd(k, 1) * 18).toFixed(1)} ` : ''}${i * 11} ${(5 + rnd(k * 5 + i, i) * 18).toFixed(1)}`;
-  return { d, rx, who, p };
-});
-
 /* ---------- Get started (6 - 8): rising slabs behind the figures ---------- */
 const lowest = Math.min(...plans.map((p) => p.price));
 const main = plans.find((p) => 'featured' in p && p.featured) ?? plans[0];
@@ -161,6 +150,7 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
   const y0 = -k * 1.25 + 9;
   const late = k > 8;
   return {
+    late,
     b: D.box(x0, y0, x0 + 0.42, y0 + 2.6, 0.7 + k * 0.26),
     top: late ? '#eef5ea' : '#eaf2e6',
     left: late ? '#000' : '#cddbc6',
@@ -181,7 +171,13 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
     <meta name="theme-color" content="#ffffff" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // the theme picked with the header's Dark button, applied before the first paint
+      try {
+        if (localStorage.getItem('batchrx-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
   </head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
@@ -205,6 +201,9 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
         </nav>
         <div class="nav__right">
           <a href="#demo" class="nav__demo">Request a demo</a>
+          <button type="button" class="nav__theme" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
+            <i aria-hidden="true"></i><span data-when="light">Dark</span><span data-when="dark">Light</span>
+          </button>
           <a href={login} class="nav__login">Log in</a>
           <a href={register} class="btn btn--sm">Get started</a>
         </div>
@@ -228,39 +227,39 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
             </div>
 
             <svg viewBox="-640 -60 1280 560" data-vb-narrow="-210 -10 760 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              {heroTiles.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+              {heroTiles.map((t) => <polygon points={t.pts} fill={t.fill} class={t.cls} />)}
 
               <!-- billed claims: a stack of sheets -->
               {
                 sheets.map((s, k) => (
                   <g>
-                    <polygon points={s.left} fill={k % 2 ? '#c9d8c2' : '#d5e2cf'} />
-                    <polygon points={s.right} fill="#e4ede0" />
-                    <polygon points={s.top} fill="#fff" />
+                    <polygon points={s.left} fill={k % 2 ? '#c9d8c2' : '#d5e2cf'} class={k % 2 ? 'o-side' : 'o-side-2'} />
+                    <polygon points={s.right} fill="#e4ede0" class="o-face" />
+                    <polygon points={s.top} fill="#fff" class="o-top" />
                   </g>
                 ))
               }
-              <g transform={topSheet.mTop} font-family="Geist Mono, monospace" fill="#3d443b">
+              <g transform={topSheet.mTop} font-family="Geist Mono, monospace" fill="#3d443b" class="o-label">
                 <rect x="12" y="12" width="12" height="12" fill="#14e56f" />
                 <text x="32" y="22" font-size="10.5" letter-spacing="1.1">BILLED CLAIMS</text>
-                {[0, 1, 2, 3].map((r) => <rect x="12" y={40 + r * 13} width={topSheet.w - 24 - (r % 2) * 30} height="4" fill="#dfe9d9" />)}
-                <text x="12" y={topSheet.d - 12} font-size="18" font-family="Inter Variable, sans-serif" fill="#000">150 u</text>
+                {[0, 1, 2, 3].map((r) => <rect x="12" y={40 + r * 13} width={topSheet.w - 24 - (r % 2) * 30} height="4" fill="#dfe9d9" class="o-line" />)}
+                <text x="12" y={topSheet.d - 12} font-size="18" font-family="Inter Variable, sans-serif" fill="#000" class="o-num">150 u</text>
               </g>
 
               <!-- wholesaler purchases: cartons -->
               {
                 cartons.map((c) => (
                   <g>
-                    <polygon points={c.b.left} fill="#cddbc6" />
-                    <polygon points={c.b.right} fill="#dde8d7" />
-                    <polygon points={c.b.top} fill="#eef5ea" />
-                    <g transform={c.b.mTop}><rect x={c.b.w / 2 - 5} y="0" width="10" height={c.b.d} fill="#dfe9d9" /></g>
+                    <polygon points={c.b.left} fill="#cddbc6" class="o-side" />
+                    <polygon points={c.b.right} fill="#dde8d7" class="o-face" />
+                    <polygon points={c.b.top} fill="#eef5ea" class="o-top" />
+                    <g transform={c.b.mTop}><rect x={c.b.w / 2 - 5} y="0" width="10" height={c.b.d} fill="#dfe9d9" class="o-line" /></g>
                   </g>
                 ))
               }
-              <g transform={front.b.mLeft} font-family="Geist Mono, monospace" fill="#3d443b">
+              <g transform={front.b.mLeft} font-family="Geist Mono, monospace" fill="#3d443b" class="o-label">
                 <text x="8" y="16" font-size="8.5" letter-spacing="1">PURCHASED</text>
-                <text x="8" y="36" font-size="16" font-family="Inter Variable, sans-serif" fill="#000">120 u</text>
+                <text x="8" y="36" font-size="16" font-family="Inter Variable, sans-serif" fill="#000" class="o-num">120 u</text>
               </g>
 
               <!-- the shortage -->
@@ -454,38 +453,6 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
 
       <Fragment set:html={GAP} />
 
-      <!-- ================= 07 SIGNATURE LOGS · 6 - 4 Fable ================= -->
-      <section class="panel" id="signatures" aria-labelledby="sig-h">
-        <div class="split split--flip">
-          <div class="sec" data-rv style="--d:.12s">
-            <span class="chip">Signature logs</span>
-            <h2 class="h2" id="sig-h">Proof the patient picked it up</h2>
-            <p>Signature logs are the half of an audit that invoices cannot answer. They are stored beside the claims they belong to, ready to go out with the packet.</p>
-          </div>
-          <div class="stage stage--dots" data-rv>
-            <div class="sheet">
-              <header><i class="sq"></i>Signature log<span class="mono">Sample data</span></header>
-              <table class="sig" aria-label="Sample signature log">
-                <thead><tr><th>Date</th><th>Rx</th><th>Patient</th><th>Signature</th><th></th></tr></thead>
-                <tbody>
-                  {
-                    sigs.map((s, k) => (
-                      <tr>
-                        <td>{s.d}</td><td>{s.rx}</td><td>{s.who}</td>
-                        <td><svg viewBox="0 0 104 28" width="104" height="28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d={s.p} pathLength="1" style={`--k:${k}`}></path></svg></td>
-                        <td><em>On file</em></td>
-                      </tr>
-                    ))
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <Fragment set:html={GAP} />
-
       <!-- ================= 08 PRICING · 6 - 1 ================= -->
       <section class="panel" id="pricing" aria-labelledby="pr-h">
         <div class="sec" data-rv>
@@ -562,10 +529,10 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
             <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMidYMid meet" data-dominoes>
               {
                 slabs.map((s) => (
-                  <g>
-                    <polygon points={s.b.left} fill={s.left} />
-                    <polygon points={s.b.right} fill={s.right} />
-                    <polygon points={s.b.top} fill={s.top} />
+                  <g class={s.late ? 'late' : undefined}>
+                    <polygon points={s.b.left} fill={s.left} data-role="side" />
+                    <polygon points={s.b.right} fill={s.right} data-role="face" />
+                    <polygon points={s.b.top} fill={s.top} data-role="top" />
                   </g>
                 ))
               }
@@ -595,7 +562,6 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
           <h2>Product</h2>
           <a href="#reports">The reports</a>
           <a href="#lookup">BIN search</a>
-          <a href="#signatures">Signature logs</a>
         </div>
         <div>
           <h2>Pharmacies</h2>
@@ -631,6 +597,26 @@ const slabs = Array.from({ length: 15 }, (_, k) => {
       import { initDominoes } from '../v6/domino';
 
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Dark mode: the header button switches it, and the choice is remembered
+      const root = document.documentElement;
+      const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      const showTheme = () => {
+        const dark = root.dataset.theme === 'dark';
+        themeBtn?.setAttribute('aria-pressed', String(dark));
+        themeMeta?.setAttribute('content', dark ? '#0b0d0b' : '#ffffff');
+      };
+      themeBtn?.addEventListener('click', () => {
+        const dark = root.dataset.theme !== 'dark';
+        if (dark) root.dataset.theme = 'dark';
+        else delete root.dataset.theme;
+        try {
+          localStorage.setItem('batchrx-theme', dark ? 'dark' : 'light');
+        } catch {}
+        showTheme();
+      });
+      showTheme();
 
       // Sticky nav hairline + reading progress on its bottom edge
       const nav = document.querySelector<HTMLElement>('[data-nav]');
