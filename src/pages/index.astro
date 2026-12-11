@@ -1,42 +1,830 @@
 ---
-import '../v3-hoplite/hoplite.css';
-import Layout from '../v4/Layout.astro';
-import '../v4/theme.css';
-import Header from '../v4/Nav.astro';
-import Hero from '../v3-hoplite/Hero.astro';
-import Problems from '../v4/Problems.astro';
-import Approach from '../v4/Approach.astro';
-import Gap from '../v4/Gap.astro';
-import Plan from '../v4/Plan.astro';
-import Stories from '../v4/Stories.astro';
-import Process from '../v4/Process.astro';
-import Cost from '../v4/Cost.astro';
-import Start from '../v4/Start.astro';
-import Closing from '../v4/Closing.astro';
+/**
+ * BatchRx — Version 6 - Final. Served as the home page; every other page in this folder
+ * is prefixed with "_" so Astro leaves it out of the build. Drop the prefix to bring one back.
+ * One page assembled from the Version 6 variants, section by section:
+ *
+ *   Header (nav + hero)        Version 6 - 10
+ *   Track record               Version 6 - 3 Agy
+ *   Statement                  Version 6 - 3 Agy
+ *   What BatchRx does          new for this page
+ *   How we think about audits  Version 6 - 4 Fable
+ *   Billed & BIN search        Version 6 - 4 Fable
+ *   The reports                Version 6 - 4 Fable
+ *   Signature logs             Version 6 - 4 Fable
+ *   Pricing                    Version 6 - 1
+ *   Request a demo             Version 4 (closing)
+ *   Get started                Version 6 - 8
+ *   Footer                     Version 6 - 6.2 Astra
+ *
+ * Styles: src/v9/v9.css (the Version 6 sheet) + src/v6/v6-final.css.
+ */
+import '../v9/v9.css';
+import '../v6/v6-final.css';
+import { site, plans, stats, pmsSystems, wholesalers } from '../site';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+
+/* Links on batchrx.com, as its homepage uses them */
+const bx = (path = '/') => `https://batchrx.com${path}`;
+const register = bx('/register');
+const login = bx('/pharmacy-login');
+
+const GAP = '<div class="gap" aria-hidden="true"><i></i><i></i><i></i></div>';
+const TICK =
+  '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.4 2.6 2.5L10 3.4"/></svg>';
+
+/* ---------- Isometric helpers (compile time) ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const tile = (x: number, y: number, w: number, d: number, g = 0.05) =>
+    poly([P(x + g, y + g), P(x + w - g, y + g), P(x + w - g, y + d - g), P(x + g, y + d - g)]);
+  /* a box from (x0,y0) to (x1,y1), standing h high on a base at height z */
+  const box = (x0: number, y0: number, x1: number, y1: number, h: number, z = 0) => {
+    const t = z + h;
+    return {
+      top: poly([P(x0, y0, t), P(x1, y0, t), P(x1, y1, t), P(x0, y1, t)]),
+      left: poly([P(x0, y1, t), P(x1, y1, t), P(x1, y1, z), P(x0, y1, z)]),
+      right: poly([P(x1, y1, t), P(x1, y0, t), P(x1, y0, z), P(x1, y1, z)]),
+      mTop: `matrix(${C} .5 ${-C} .5 ${P(x0, y0, t)})`,
+      mLeft: `matrix(${C} .5 0 1 ${P(x0, y1, t)})`,
+      w: (x1 - x0) * U,
+      d: (y1 - y0) * U,
+      depth: x1 + y1,
+    };
+  };
+  return { P, tile, box };
+};
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+const pastel = (r: number) =>
+  r < 0.46 ? '#e8f2e3' : r < 0.66 ? '#d6f6d3' : r < 0.75 ? '#b9f0c2' : r < 0.81 ? '#dccbf6'
+  : r < 0.86 ? '#f8caf2' : r < 0.91 ? '#bcd2f8' : r < 0.95 ? '#f9dcb4' : '#8fe9a8';
+
+/* ---------- Hero (6 - 10): wholesaler cartons, a stack of billed claims, and the shortage between them ---------- */
+const H = iso(44);
+const heroTiles: { pts: string; fill: string }[] = [];
+for (let j = -18; j <= 32; j++) {
+  for (let i = -20 + (((j % 2) + 2) % 2); i <= 34; i += 2) {
+    const [cx, cy] = H.P(i + 1, j + 0.5);
+    if (cx < -820 || cx > 820 || cy < -120 || cy > 580) continue;
+    heroTiles.push({ pts: H.tile(i, j, 2, 1), fill: pastel(rnd(i, j)) });
+  }
+}
+/* cartons: two layers, the top layer one short */
+const cartons = [
+  [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0],
+  [0, 0, 1], [1, 0, 1], [0, 1, 1],
+]
+  .map(([i, j, k]) => {
+    const x0 = 11 + i * 1.95;
+    const y0 = 3 + j * 1.55;
+    return { k, b: H.box(x0, y0, x0 + 1.85, y0 + 1.45, 0.98, k * 1.02) };
+  })
+  .sort((a, b) => a.k - b.k || a.b.depth - b.b.depth);
+const front = cartons.find((c) => c.k === 0 && c.b.depth === Math.max(...cartons.filter((d) => d.k === 0).map((d) => d.b.depth)))!;
+/* billed claims: a stack of thin sheets */
+const sheets = Array.from({ length: 11 }, (_, k) => H.box(7.4, -2.2, 10.4, 0.4, 0.09, k * 0.15));
+const topSheet = sheets[sheets.length - 1];
+/* the shortage, flagged */
+const short = H.box(6.2, 6.4, 8.2, 8.4, 2.5);
+
+/* The hero's four tiles: the audits BatchRx covers. (The headline figures sit in the
+   track record directly below, so the hero does not repeat them.) */
+const covered = [
+  ['Desktop', 'A document request arrives'],
+  ['Onsite', 'An auditor visits the pharmacy'],
+  ['CMS', 'A Medicare review'],
+  ['Investigative', 'Purchases against billing'],
+];
+
+/* ---------- Track record + statement (6 - 3 Agy) ---------- */
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+const statement =
+  'Stay ahead of every PBM with records that hold up: invoices you can produce, claims you can explain, and shortages you find first. Built for independent and multi-store pharmacies, with audit specialists who work as an extension of your team.';
+
+/* ---------- What BatchRx does: the product, in the order a pharmacy uses it ---------- */
+const moreWholesalers = wholesalers.length - 3;
+
+/* ---------- Principles, lookup, reports, signatures (6 - 4 Fable) ---------- */
+const principles = [
+  ['Find the shortage first.', 'Match purchases to billing every month, so a gap is yours to fix before it is a PBM’s to recoup.'],
+  ['Keep every invoice.', 'Primary and secondary wholesalers, stored where a response packet can be assembled from them.'],
+  ['Explain every claim.', 'Any claim found by drug, date, payer or BIN, with the purchase that supports it.'],
+  ['Never answer alone.', 'A dedicated specialist works each audit with you, from the first request to the final response.'],
+  ['Be ready on an ordinary day.', 'Audit-ready is how the records are kept all year, not a project that starts with a letter.'],
+];
+const claims = [
+  ['10/02', 'Lisinopril 10 mg', 'Express Scripts', '003858', 30],
+  ['10/03', 'Atorvastatin 20 mg', 'CVS Caremark', '004336', 30],
+  ['10/04', 'Omeprazole 20 mg', 'OptumRx', '610279', 30],
+  ['10/07', 'Eliquis 5 mg', 'CVS Caremark', '004336', 60],
+  ['10/09', 'Metformin 500 mg', 'Express Scripts', '003858', 60],
+  ['10/11', 'Lisinopril 10 mg', 'OptumRx', '610279', 90],
+  ['10/15', 'Amlodipine 5 mg', 'CVS Caremark', '004336', 30],
+  ['10/18', 'Sertraline 50 mg', 'Express Scripts', '003858', 30],
+  ['10/22', 'Losartan 50 mg', 'OptumRx', '610279', 90],
+  ['10/27', 'Omeprazole 20 mg', 'Express Scripts', '003858', 30],
+] as const;
+const reports = [
+  ['INV', 'Inventory report', 'Purchased versus billed for every NDC, across every wholesaler you buy from.'],
+  ['PBM', 'PBM report', 'Shortage exposure by payer, so you know where a recoupment would land before a letter does.'],
+  ['BIN', 'Billed & BIN search', 'Find any claim in seconds by drug, date, payer or BIN: the lookup every audit starts with.'],
+  ['ABR', 'Aberrant claims', 'Early refills, quantity spikes and outliers flagged before an auditor finds them.'],
+  ['DOC', 'Document vault', 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.'],
+];
+const sigs = [
+  ['10/02', '7104418', 'J. D.'],
+  ['10/02', '7104423', 'M. A.'],
+  ['10/03', '7104460', 'R. K.'],
+  ['10/03', '7104471', 'S. P.'],
+  ['10/04', '7104502', 'L. T.'],
+].map(([d, rx, who], k) => {
+  let p = 'M2 14';
+  for (let i = 1; i <= 9; i++) p += ` ${i === 1 ? 'Q' : 'T'}${i === 1 ? `${6} ${(4 + rnd(k, 1) * 18).toFixed(1)} ` : ''}${i * 11} ${(5 + rnd(k * 5 + i, i) * 18).toFixed(1)}`;
+  return { d, rx, who, p };
+});
+
+/* ---------- Get started (6 - 8): rising slabs behind the figures ---------- */
+const lowest = Math.min(...plans.map((p) => p.price));
+const main = plans.find((p) => 'featured' in p && p.featured) ?? plans[0];
+const D = iso(30);
+const slabs = Array.from({ length: 15 }, (_, k) => {
+  const x0 = k * 1.25 - 9;
+  const y0 = -k * 1.25 + 9;
+  const late = k > 8;
+  return {
+    b: D.box(x0, y0, x0 + 0.42, y0 + 2.6, 0.7 + k * 0.26),
+    top: late ? '#eef5ea' : '#eaf2e6',
+    left: late ? '#000' : '#cddbc6',
+    right: late ? '#cddbc6' : '#dde8d7',
+  };
+});
+
+/* ---------- Nav + footer ---------- */
 ---
 
-<Layout>
-  <Header />
-  <main id="main">
-    <div class="hk-scope">
-      <Hero badge={false} beam />
-    </div>
-    <Gap />
-    <Problems />
-    <Gap />
-    <Approach />
-    <Gap />
-    <Plan />
-    <Gap />
-    <Stories />
-    <Gap />
-    <Process />
-    <Gap />
-    <Cost />
-    <Gap />
-    <Start />
-    <Gap />
-    <Closing />
-  </main>
-</Layout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx | Pharmacy Audit Software for Independent Pharmacies</title>
+    <meta name="description" content="Compare wholesaler purchases with billed claims to catch shortages before a PBM audit. Trusted by 400+ pharmacies in all 50 states." />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= HEADER · 6 - 10 ================= -->
+    <header class="nav" data-nav>
+      <div class="nav__in">
+        <a href={`${base}/`} class="brand" aria-label="BatchRx home">
+          <img src={`${base}/logo.png`} alt="BatchRx" width="128" height="28" />
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Reports</button>
+            <div class="nav__menu">
+              {reports.map(([, name, body]) => <a href="#reports"><b>{name}</b><small>{body.split(/[,:]/)[0]}</small></a>)}
+            </div>
+          </div>
+          <a href="#how">How it works</a>
+          <a href="#lookup">BIN search</a>
+          <a href="#pricing">Pricing</a>
+        </nav>
+        <div class="nav__right">
+          <a href="#demo" class="nav__demo">Request a demo</a>
+          <a href={login} class="nav__login">Log in</a>
+          <a href={register} class="btn btn--sm">Get started</a>
+        </div>
+      </div>
+      <i class="nav__prog" aria-hidden="true"></i>
+    </header>
+
+    <main id="main">
+      <!-- ================= 01 HERO · 6 - 10 ================= -->
+      <section class="panel hero hz" aria-labelledby="hz-h">
+        <h1 id="hz-h" data-rv>Pharmacy Audit Software for Independent Pharmacies</h1>
+
+        <div class="hero__grid">
+          <div class="hero__art" data-rv style="--d:.1s">
+            <div class="hero__lede">
+              <p>Compare wholesaler purchases with billed claims to catch shortages before a PBM audit.</p>
+              <div class="hero__cta">
+                <a href={register} class="btn">Get started</a>
+                <a href="#demo" class="btn btn--ghost">Request demo</a>
+              </div>
+            </div>
+
+            <svg viewBox="-640 -60 1280 560" data-vb-narrow="-210 -10 760 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              {heroTiles.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+
+              <!-- billed claims: a stack of sheets -->
+              {
+                sheets.map((s, k) => (
+                  <g>
+                    <polygon points={s.left} fill={k % 2 ? '#c9d8c2' : '#d5e2cf'} />
+                    <polygon points={s.right} fill="#e4ede0" />
+                    <polygon points={s.top} fill="#fff" />
+                  </g>
+                ))
+              }
+              <g transform={topSheet.mTop} font-family="Geist Mono, monospace" fill="#3d443b">
+                <rect x="12" y="12" width="12" height="12" fill="#14e56f" />
+                <text x="32" y="22" font-size="10.5" letter-spacing="1.1">BILLED CLAIMS</text>
+                {[0, 1, 2, 3].map((r) => <rect x="12" y={40 + r * 13} width={topSheet.w - 24 - (r % 2) * 30} height="4" fill="#dfe9d9" />)}
+                <text x="12" y={topSheet.d - 12} font-size="18" font-family="Inter Variable, sans-serif" fill="#000">150 u</text>
+              </g>
+
+              <!-- wholesaler purchases: cartons -->
+              {
+                cartons.map((c) => (
+                  <g>
+                    <polygon points={c.b.left} fill="#cddbc6" />
+                    <polygon points={c.b.right} fill="#dde8d7" />
+                    <polygon points={c.b.top} fill="#eef5ea" />
+                    <g transform={c.b.mTop}><rect x={c.b.w / 2 - 5} y="0" width="10" height={c.b.d} fill="#dfe9d9" /></g>
+                  </g>
+                ))
+              }
+              <g transform={front.b.mLeft} font-family="Geist Mono, monospace" fill="#3d443b">
+                <text x="8" y="16" font-size="8.5" letter-spacing="1">PURCHASED</text>
+                <text x="8" y="36" font-size="16" font-family="Inter Variable, sans-serif" fill="#000">120 u</text>
+              </g>
+
+              <!-- the shortage -->
+              <g class="hz__float">
+                <polygon points={short.top} fill="#14e56f" />
+                <polygon points={short.left} fill="#000" />
+                <polygon points={short.right} fill="#0b8f43" />
+                <g transform={short.mLeft} font-family="Geist Mono, monospace" fill="#14e56f">
+                  <text x="10" y="22" font-size="9.5" letter-spacing="1.2">SHORTAGE</text>
+                  <text x="10" y="52" font-family="Inter Variable, sans-serif" font-size="26" fill="#fff">−30 u</text>
+                  <text x="10" y="72" font-size="9" letter-spacing="1" fill="#8d9c88">BEFORE THE</text>
+                  <text x="10" y="86" font-size="9" letter-spacing="1" fill="#8d9c88">PBM AUDIT</text>
+                </g>
+                <g transform={short.mTop} font-family="Geist Mono, monospace" fill="#003d1a">
+                  <text x="10" y="20" font-size="9.5" letter-spacing="1.2">FLAGGED</text>
+                </g>
+              </g>
+            </svg>
+
+            <div class="hero__card">
+              <div class="hero__card-top"><i class="sq"></i>Trusted by 400+ pharmacies</div>
+              <p class="mono">HIPAA compliant · SOC 2 Type II · All 50 states</p>
+            </div>
+          </div>
+
+          {
+            covered.map(([name, when], i) => (
+              <div class:list={['hz__stat', { 'hz__stat--on': i === 3 }]} data-rv style={`--d:${(0.18 + i * 0.07).toFixed(2)}s`}>
+                <span class="mono">{String(i + 1).padStart(3, '0')} · Audit · {when}</span>
+                <b>{name}</b>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 02 TRACK RECORD · 6 - 3 Agy ================= -->
+      <section class="panel" id="track-record" aria-labelledby="tr-h">
+        <div class="sec" data-rv>
+          <span class="chip">Track record</span>
+          <h2 class="h2" id="tr-h">Built on real pharmacy audits</h2>
+        </div>
+        <div class="nums" data-rv-list>
+          {
+            stats.map((s) => (
+              <div>
+                <b data-count={s.value} data-prefix={'prefix' in s ? (s.prefix ?? '') : ''} data-suffix={s.suffix ?? ''}>{fmt(s)}</b>
+                <span class="mono">{s.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 03 STATEMENT · 6 - 3 Agy ================= -->
+      <section class="panel say" id="statement" aria-label="What BatchRx does">
+        <p data-lit>{statement}</p>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 04 WHAT BATCHRX DOES · new ================= -->
+      <section class="panel" id="how" aria-labelledby="how-h">
+        <div class="sec" data-rv>
+          <span class="chip">What BatchRx does</span>
+          <h2 class="h2" id="how-h">Two files in. Every shortage found before a PBM finds it.</h2>
+          <p class="how__lede">
+            BatchRx is audit software for pharmacies. You upload what you bought and what you billed, it shows where the two
+            do not match, and when an audit letter arrives a specialist helps you answer it.
+          </p>
+        </div>
+        <ol class="how" data-rv-list>
+          <li>
+            <div class="how__top"><span class="mono">01 · Upload</span></div>
+            <h3>Bring two files</h3>
+            <p>The dispensing export from your pharmacy system and the purchase files from every wholesaler, as CSV or Excel.</p>
+            <div class="how__box">
+              <div><span>Billed claims</span><span class="mono">{pmsSystems.slice(0, 3).join(' · ')} +{pmsSystems.length - 3}</span></div>
+              <div><span>Purchases</span><span class="mono">{wholesalers.slice(0, 3).join(' · ')} +{moreWholesalers}</span></div>
+            </div>
+          </li>
+          <li>
+            <div class="how__top"><span class="mono">02 · Compare</span></div>
+            <h3>See every gap</h3>
+            <p>For each NDC and each payer, BatchRx sets the units you purchased against the units you billed and flags the shortages.</p>
+            <div class="how__box">
+              <div><span>Purchased</span><b>120 u</b></div>
+              <div><span>Billed</span><b>150 u</b></div>
+              <div class="how__sum"><span class="mono">Shortage</span><b>−30 u</b></div>
+            </div>
+          </li>
+          <li>
+            <div class="how__top"><span class="mono">03 · Respond</span></div>
+            <h3>Answer the audit</h3>
+            <p>The records an auditor asks for are already in one place, and a dedicated specialist works the response with you.</p>
+            <div class="how__box how__box--list">
+              <div><Fragment set:html={TICK} /><span>Invoices matched to claims</span></div>
+              <div><Fragment set:html={TICK} /><span>Signature logs on file</span></div>
+              <div><Fragment set:html={TICK} /><span>Specialist on every audit</span></div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 04 PRINCIPLES · 6 - 4 Fable ================= -->
+      <section class="panel" id="principles" aria-labelledby="man-h">
+        <span class="chip chip--soft" id="man-h">How we think about audits</span>
+        <ol class="man" data-rv-list>
+          {
+            principles.map(([t, d], i) => (
+              <li>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 05 BILLED & BIN SEARCH · 6 - 4 Fable ================= -->
+      <section class="panel" id="lookup" aria-labelledby="look-h">
+        <div class="split">
+          <div class="sec" data-rv>
+            <span class="chip">Billed & BIN search</span>
+            <h2 class="h2" id="look-h">Any claim, in the time it takes to type it</h2>
+            <p>Every audit starts with a lookup. Try it on the sample claims: search by drug, payer or BIN.</p>
+            <p class="look__try mono">
+              Try
+              <button type="button" data-try="lisinopril">lisinopril</button>
+              <button type="button" data-try="003858">003858</button>
+              <button type="button" data-try="caremark">caremark</button>
+            </p>
+          </div>
+          <div class="stage" data-rv style="--d:.12s">
+            <div class="sheet look" data-look>
+              <label class="look__box">
+                <i class="sq" aria-hidden="true"></i>
+                <span class="sr">Search the sample claims</span>
+                <input type="search" placeholder="Drug, payer or BIN" autocomplete="off" spellcheck="false" data-look-q />
+                <span class="mono" data-look-n aria-live="polite">{claims.length} of {claims.length}</span>
+              </label>
+              <table>
+                <thead><tr><th>Date</th><th>Drug</th><th>Payer</th><th>BIN</th><th>Qty</th></tr></thead>
+                <tbody>
+                  {
+                    claims.map(([d, drug, payer, bin, q]) => (
+                      <tr data-row={`${drug} ${payer} ${bin}`.toLowerCase()}><td>{d}</td><td>{drug}</td><td>{payer}</td><td>{bin}</td><td>{q}</td></tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+              <p class="look__none mono" hidden data-look-none>No sample claim matches that</p>
+              <p class="sheet__foot mono">Sample data</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 06 THE REPORTS · 6 - 4 Fable ================= -->
+      <section class="panel" id="reports" aria-labelledby="idx-h">
+        <div class="sec" data-rv>
+          <span class="chip">The reports</span>
+          <h2 class="h2" id="idx-h">Five reports auditors already know</h2>
+        </div>
+        <ol class="idx" data-rv-list>
+          {
+            reports.map(([tag, name, body], i) => (
+              <li>
+                <a href={register}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')} / {tag}</span>
+                  <h3>{name}</h3>
+                  <p>{body}</p>
+                  <i aria-hidden="true"></i>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 07 SIGNATURE LOGS · 6 - 4 Fable ================= -->
+      <section class="panel" id="signatures" aria-labelledby="sig-h">
+        <div class="split split--flip">
+          <div class="sec" data-rv style="--d:.12s">
+            <span class="chip">Signature logs</span>
+            <h2 class="h2" id="sig-h">Proof the patient picked it up</h2>
+            <p>Signature logs are the half of an audit that invoices cannot answer. They are stored beside the claims they belong to, ready to go out with the packet.</p>
+          </div>
+          <div class="stage stage--dots" data-rv>
+            <div class="sheet">
+              <header><i class="sq"></i>Signature log<span class="mono">Sample data</span></header>
+              <table class="sig" aria-label="Sample signature log">
+                <thead><tr><th>Date</th><th>Rx</th><th>Patient</th><th>Signature</th><th></th></tr></thead>
+                <tbody>
+                  {
+                    sigs.map((s, k) => (
+                      <tr>
+                        <td>{s.d}</td><td>{s.rx}</td><td>{s.who}</td>
+                        <td><svg viewBox="0 0 104 28" width="104" height="28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d={s.p} pathLength="1" style={`--k:${k}`}></path></svg></td>
+                        <td><em>On file</em></td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 08 PRICING · 6 - 1 ================= -->
+      <section class="panel" id="pricing" aria-labelledby="pr-h">
+        <div class="sec" data-rv>
+          <span class="chip">Pricing</span>
+          <h2 class="h2" id="pr-h">One platform, three plans</h2>
+          <p>Billed monthly per pharmacy. No setup fees, cancel anytime.</p>
+        </div>
+        <div class="plans" data-rv-list>
+          {
+            plans.map((p) => (
+              <article class:list={['plan', { 'plan--on': 'featured' in p && p.featured }]}>
+                <h3>{p.name}</h3>
+                <p class="plan__price"><b>${p.price}</b><span class="mono">per month</span></p>
+                <p>{p.line}</p>
+                <ul class="ticks">
+                  {p.points.map((pt) => <li><Fragment set:html={TICK} />{pt}</li>)}
+                </ul>
+                <a href={site.registerUrl} class:list={['btn', 'btn--block', { 'btn--ghost': !('featured' in p && p.featured) }]}>Choose {p.name}</a>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= REQUEST A DEMO · Version 4 closing ================= -->
+      <section class="panel demo" id="demo" aria-labelledby="demo-h">
+        <div class="demo__grid">
+          <div class="demo__copy" data-rv>
+            <h2 class="h2" id="demo-h">Pass your next audit with someone in your corner.</h2>
+            <p>
+              Book a demo. We'll show you where pharmacies like yours find discrepancies, and how we'd support you through
+              your next audit. ${main.price}/month, no setup fees, cancel anytime.
+            </p>
+          </div>
+          <form class="demo__form" data-rv style="--d:.12s" data-form data-endpoint={site.demoEndpoint ?? ''} novalidate>
+            <div class="demo__fields">
+              <label><span>Pharmacy name</span><input name="pharmacyName" required autocomplete="organization" /></label>
+              <label><span>Your name</span><input name="contactName" required autocomplete="name" /></label>
+              <label><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+              <label><span>Phone</span><input name="phone" type="tel" required autocomplete="tel" /></label>
+              <label class="is-full"><span>Pharmacy address</span><input name="pharmacyAddress" required autocomplete="street-address" /></label>
+            </div>
+            <div class="demo__foot">
+              <button type="submit" class="btn">Request a demo</button>
+              <a href="#pricing" class="demo__link">See the plans</a>
+            </div>
+            <p class="demo__msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="demo__slashes" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((r) => <div style={`--r:${r}`}>{Array.from({ length: 40 }).map(() => <i>/</i>)}</div>)}
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+
+      <!-- ================= 09 GET STARTED · 6 - 8 ================= -->
+      <section class="panel go fz-go" id="start" aria-labelledby="go-h">
+        <div class="fz-go__head"><span class="chip chip--soft">Get started</span></div>
+        <div data-rv>
+          <h2 class="h2" id="go-h">Built for audits. Ready for the letter.</h2>
+          <div class="go__cta">
+            <a href={register} class="btn">Get started</a>
+            <a href={login} class="btn btn--ghost">Log in</a>
+          </div>
+          <p class="mono go__note">From ${lowest} a month per pharmacy · HIPAA compliant · All 50 states</p>
+        </div>
+
+        <div class="go__stage">
+          <span class="mono fz-go__hint" aria-hidden="true">Drag a slab</span>
+          <div class="go__art" aria-hidden="true">
+            <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMidYMid meet" data-dominoes>
+              {
+                slabs.map((s) => (
+                  <g>
+                    <polygon points={s.b.left} fill={s.left} />
+                    <polygon points={s.b.right} fill={s.right} />
+                    <polygon points={s.b.top} fill={s.top} />
+                  </g>
+                ))
+              }
+            </svg>
+          </div>
+          <div class="stats">
+            {
+              stats.map((s, i) => (
+                <div>
+                  <span class="mono">{String(i + 1).padStart(3, '0')}</span>
+                  <b data-count={s.value} data-prefix={'prefix' in s ? (s.prefix ?? '') : ''} data-suffix={s.suffix ?? ''}>{fmt(s)}</b>
+                  <span class="mono">{s.label}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <Fragment set:html={GAP} />
+    </main>
+
+    <!-- ================= FOOTER · 6 - 6.2 Astra ================= -->
+    <footer class="foot fz-foot">
+      <div class="foot__cols">
+        <div>
+          <h2>Product</h2>
+          <a href="#reports">The reports</a>
+          <a href="#lookup">BIN search</a>
+          <a href="#signatures">Signature logs</a>
+        </div>
+        <div>
+          <h2>Pharmacies</h2>
+          <a href="#track-record">Track record</a>
+          <a href="#how">How it works</a>
+          <a href="#demo">Request a demo</a>
+        </div>
+        <div>
+          <h2>Account</h2>
+          <a href="#pricing">Pricing</a>
+          <a href={register}>Get started</a>
+          <a href={login}>Log in</a>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <a href="mailto:hello@batchrx.com">hello@batchrx.com</a>
+          <a href={bx('/privacy-policy')}>Privacy Policy</a>
+          <a href={bx('/terms-and-service')}>Terms of Use</a>
+        </div>
+      </div>
+
+      <svg class="foot__word" viewBox="0 0 1000 232" role="img" aria-label="batchrx">
+        <text x="-6" y="196" font-size="262" textLength="1010" lengthAdjust="spacingAndGlyphs">batchrx</text>
+      </svg>
+
+      <div class="foot__end">
+        <span>Pharmacy audit software</span>
+        <span>© {year} BatchRx</span>
+      </div>
+    </footer>
+
+    <script>
+      import { initDominoes } from '../v6/domino';
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Sticky nav hairline + reading progress on its bottom edge
+      const nav = document.querySelector<HTMLElement>('[data-nav]');
+      const onScroll = () => {
+        nav?.toggleAttribute('data-stuck', scrollY > 8);
+        const max = document.documentElement.scrollHeight - innerHeight;
+        nav?.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : '0');
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      onScroll();
+
+      // On a phone the hero scene is framed tighter, so all three objects stay in view
+      const scene = document.querySelector<SVGSVGElement>('[data-vb-narrow]');
+      if (scene) {
+        const wide = scene.getAttribute('viewBox')!;
+        const narrow = scene.dataset.vbNarrow!;
+        const mq = matchMedia('(max-width: 560px)');
+        const frame = () => scene.setAttribute('viewBox', mq.matches ? narrow : wide);
+        mq.addEventListener('change', frame);
+        frame();
+      }
+
+      // Sections rise into place as they are reached
+      const rise = [...document.querySelectorAll<HTMLElement>('[data-rv], [data-rv-list]')];
+      if (!('IntersectionObserver' in window)) rise.forEach((el) => el.classList.add('in'));
+      else {
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }),
+          { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+        );
+        rise.forEach((el) => io.observe(el));
+      }
+
+      // Figures count up once, when they come into view
+      const counters = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+      if (counters.length && !reduce && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              io.unobserve(entry.target);
+              const el = entry.target as HTMLElement;
+              const end = Number(el.dataset.count);
+              const t0 = performance.now();
+              const tick = (now: number) => {
+                const p = Math.min(1, (now - t0) / 1100);
+                const v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+                el.textContent = `${el.dataset.prefix ?? ''}${v.toLocaleString('en-US')}${el.dataset.suffix ?? ''}`;
+                if (p < 1) requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            });
+          },
+          { threshold: 0.6 },
+        );
+        counters.forEach((c) => io.observe(c));
+      }
+
+      // Scroll-lit statement
+      const lit = document.querySelector<HTMLElement>('[data-lit]');
+      if (lit) {
+        const words = (lit.textContent || '').trim().split(/\s+/);
+        lit.textContent = '';
+        const spans = words.map((w, i) => {
+          const s = document.createElement('span');
+          s.textContent = w;
+          lit.append(s, i < words.length - 1 ? ' ' : '');
+          return s;
+        });
+        if (reduce) spans.forEach((s) => s.classList.add('on'));
+        else {
+          const paint = () => {
+            const r = lit.getBoundingClientRect();
+            const p = (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35);
+            const upto = Math.round(Math.min(1, Math.max(0, p)) * spans.length);
+            spans.forEach((s, i) => s.classList.toggle('on', i < upto));
+          };
+          addEventListener('scroll', paint, { passive: true });
+          addEventListener('resize', paint);
+          paint();
+        }
+      }
+
+      // Claim lookup: filter the sample rows as you type
+      const look = document.querySelector<HTMLElement>('[data-look]');
+      if (look) {
+        const q = look.querySelector<HTMLInputElement>('[data-look-q]')!;
+        const n = look.querySelector<HTMLElement>('[data-look-n]')!;
+        const none = look.querySelector<HTMLElement>('[data-look-none]')!;
+        const rows = [...look.querySelectorAll<HTMLElement>('[data-row]')];
+        const run = () => {
+          const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          rows.forEach((r) => {
+            const hit = words.every((w) => r.dataset.row!.includes(w));
+            r.hidden = !hit;
+            if (hit) shown++;
+          });
+          n.textContent = `${shown} of ${rows.length}`;
+          none.hidden = shown > 0;
+        };
+
+        // Until someone uses it, the search shows itself once: it types a drug, then clears
+        let touched = false;
+        const touch = () => (touched = true);
+        q.addEventListener('input', run);
+        q.addEventListener('focus', touch);
+        q.addEventListener('pointerdown', touch);
+        document.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) =>
+          b.addEventListener('click', () => {
+            touch();
+            q.value = b.dataset.try!;
+            run();
+          }),
+        );
+        if (!reduce && 'IntersectionObserver' in window) {
+          const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+          const showOnce = async () => {
+            const word = 'lisinopril';
+            await wait(700);
+            for (let i = 1; i <= word.length && !touched; i++) {
+              q.value = word.slice(0, i);
+              run();
+              await wait(75);
+            }
+            await wait(2600);
+            for (let i = word.length - 1; i >= 0 && !touched; i--) {
+              q.value = word.slice(0, i);
+              run();
+              await wait(35);
+            }
+          };
+          const io = new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((e) => e.isIntersecting)) return;
+              io.disconnect();
+              if (!touched) showOnce();
+            },
+            { threshold: 0.7 },
+          );
+          io.observe(look);
+        }
+      }
+
+      // Get started: the slabs are dominoes. Drag one sideways and the row goes over
+      const dominoes = document.querySelector<SVGSVGElement>('[data-dominoes]');
+      if (dominoes && !reduce) initDominoes(dominoes);
+
+      // Demo request form
+      document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
+        const msg = form.querySelector<HTMLElement>('.demo__msg')!;
+        const btn = form.querySelector<HTMLButtonElement>('button')!;
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          form.classList.add('is-checked');
+          if (!form.checkValidity()) {
+            msg.textContent = 'Please fill in every field.';
+            msg.dataset.t = 'err';
+            form.querySelector<HTMLInputElement>(':invalid')?.focus();
+            return;
+          }
+          const url = form.dataset.endpoint;
+          if (!url) {
+            msg.textContent = 'The demo form isn’t connected yet. Set PUBLIC_DEMO_ENDPOINT to enable it.';
+            msg.dataset.t = 'err';
+            return;
+          }
+          btn.disabled = true;
+          msg.textContent = 'Sending…';
+          try {
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify(Object.fromEntries(new FormData(form))),
+            });
+            if (!r.ok) throw new Error(String(r.status));
+            form.reset();
+            form.classList.remove('is-checked');
+            msg.textContent = 'Thank you! Our team will be in touch shortly.';
+            msg.dataset.t = 'ok';
+          } catch {
+            msg.textContent = 'Something went wrong. Please try again.';
+            msg.dataset.t = 'err';
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

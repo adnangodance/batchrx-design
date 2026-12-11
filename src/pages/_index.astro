@@ -1,0 +1,42 @@
+---
+import '../v3-hoplite/hoplite.css';
+import Layout from '../v4/Layout.astro';
+import '../v4/theme.css';
+import Header from '../v4/Nav.astro';
+import Hero from '../v3-hoplite/Hero.astro';
+import Problems from '../v4/Problems.astro';
+import Approach from '../v4/Approach.astro';
+import Gap from '../v4/Gap.astro';
+import Plan from '../v4/Plan.astro';
+import Stories from '../v4/Stories.astro';
+import Process from '../v4/Process.astro';
+import Cost from '../v4/Cost.astro';
+import Start from '../v4/Start.astro';
+import Closing from '../v4/Closing.astro';
+
+---
+
+<Layout>
+  <Header />
+  <main id="main">
+    <div class="hk-scope">
+      <Hero badge={false} beam />
+    </div>
+    <Gap />
+    <Problems />
+    <Gap />
+    <Approach />
+    <Gap />
+    <Plan />
+    <Gap />
+    <Stories />
+    <Gap />
+    <Process />
+    <Gap />
+    <Cost />
+    <Gap />
+    <Start />
+    <Gap />
+    <Closing />
+  </main>
+</Layout>
