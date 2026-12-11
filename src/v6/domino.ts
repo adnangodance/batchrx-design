@@ -14,7 +14,7 @@ const THICK = 0.42;
 const WIDE = 2.6;
 const HALF = Math.PI / 2;
 
-const GRAVITY = 34; // how hard a tipped slab is pulled over
+const GRAVITY = 85; // how hard a tipped slab is pulled over
 const DRAG = 0.5; // air: takes a little speed off every second
 const PASS = 0.9; // share of its speed a slab hands to the one it hits
 const KEEP = 0.72; // share it keeps for itself
@@ -122,7 +122,7 @@ export class Chain {
       if (th[i] <= 0 || !this.hit(i, th[i], j, th[j])) continue;
       // it can only shove the next one past its balance point; from there that slab falls
       // under its own weight, and this one waits on it
-      const to = Math.min(this.clear(i, j), Math.max(th[j], this.crit[j] + 0.25));
+      const to = Math.min(this.clear(i, j), Math.max(th[j], this.crit[j] + 0.32));
       if (to > th[j]) {
         // a taller slab is heavier, so it picks up less of the turn
         const give = om[i] * PASS * Math.min(1, this.h[i] / this.h[j]);
