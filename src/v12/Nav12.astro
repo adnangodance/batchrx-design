@@ -18,8 +18,10 @@ interface Props {
   current: string;
   home: string;
   links?: [label: string, href: string][];
+  /** Set to false to leave out the "Versions" and "Version 12" menus (the final page stands alone). */
+  menus?: boolean;
 }
-const { current, home, links = [] } = Astro.props;
+const { current, home, links = [], menus = true } = Astro.props;
 ---
 
 <script is:inline>
@@ -36,6 +38,7 @@ const { current, home, links = [] } = Astro.props;
 
       <nav class="n12__links" aria-label="Primary">
         {links.map(([t, href]) => <a href={href}>{t}</a>)}
+        {menus && (<Fragment>
         <details class="n12__dd">
           <summary>Versions <Fragment set:html={DOWN} /></summary>
           <div class="n12__menu">
@@ -48,6 +51,7 @@ const { current, home, links = [] } = Astro.props;
             {v12Variants.map(([t, href]) => <a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
           </div>
         </details>
+        </Fragment>)}
       </nav>
 
       <div class="n12__cta">
@@ -64,6 +68,7 @@ const { current, home, links = [] } = Astro.props;
             {links.map(([t, href]) => <a href={href}>{t}</a>)}
             <a href={site.loginUrl}>Sign in</a>
           </div>
+          {menus && (<Fragment>
           <div class="n12__mgrp">
             <span>Version 12</span>
             {v12Variants.map(([t, href]) => <a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
@@ -74,6 +79,7 @@ const { current, home, links = [] } = Astro.props;
               {versions.map(([t, href]) => <a href={href}>{t}</a>)}
             </div>
           </div>
+          </Fragment>)}
         </div>
       </details>
     </div>

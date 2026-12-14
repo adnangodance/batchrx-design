@@ -14,6 +14,7 @@ export const v12Variants: [name: string, href: string][] = [
   ['Version 12 - 8', `${base}/version-12-8`],
   ['Version 12 - 9', `${base}/version-12-9`],
   ['Version 12 - 10', `${base}/version-12-10`],
+  ['Version 12 - Final', `${base}/version-12-final`],
 ];
 
 // The top-level versions, as listed in every menu.
